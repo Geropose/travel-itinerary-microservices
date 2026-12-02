@@ -1,5 +1,40 @@
 # Trotamundos
 
+> **In English.** Trotamundos is a working prototype of a travel itinerary platform, built by a team of four for the Software Systems Design course at UNICEN (Argentina). It gathers a traveler's bookings in one dashboard. It detects reservations in authorized Gmail and Outlook inboxes and takes in changes from airlines, hotels and car rentals. Users can share itineraries, and a chat assistant hands complex cases to a travel agency. Analytics run on an anonymized history.
+>
+> - **Stack:** Node.js 24 and strict TypeScript, PostgreSQL, Redis, RabbitMQ, nginx and Docker Compose; a React + Vite PWA; OpenAPI and AsyncAPI contracts; Vitest, Playwright, k6 and Lighthouse.
+> - **Architecture:** contract-first microservices, each with its own database, that talk over REST and RabbitMQ events behind an API gateway, deployed in two regions so personal data stays in the user's home region.
+> - **Measured results** (one machine, 21 Nov 2026): 7 of the 12 quality attributes meet their target (QA-8 only after a fix). QA-1 meets it in normal operation but not during a peak. Three are partly met: QA-4 availability, QA-5 peak scaling and QA-11 usability. One is not met: adding a transport mode (QA-10) changed 6 files instead of 0.
+> - **Details:** [`docs/mediciones.md`](docs/mediciones.md). The architecture (ADD iterations, views and 19 ADRs) is in the [wiki](https://github.com/Geropose/travel-itinerary-microservices/wiki). The rest of this README is in Spanish.
+
+```mermaid
+flowchart LR
+  viajero(["Traveler (web / mobile)"])
+  designada(["Designated person"])
+  datos(["Data team"])
+
+  subgraph limite["Trotamundos"]
+    sistema["Trotamundos system<br/>(trip dashboard)"]
+  end
+
+  correo["Email providers<br/>(Gmail, Outlook)"]
+  proveedores["Airlines, hotels<br/>and car rentals"]
+  agencias["Travel agencies"]
+  redes["Social networks"]
+  trenes["Trains and buses<br/>(future)"]
+
+  viajero -->|"views and manages trips"| sistema
+  designada -->|"views a shared itinerary"| sistema
+  datos -->|"analytical queries"| sistema
+  sistema -->|"reads travel emails"| correo
+  sistema <-->|"bookings, changes and cancellations"| proveedores
+  sistema -->|"escalates problems"| agencias
+  sistema -->|"shares itineraries"| redes
+  sistema <-.->|"future integration"| trenes
+```
+
+*Context diagram, taken from the [initial analysis in the wiki](https://github.com/Geropose/travel-itinerary-microservices/wiki/An%C3%A1lisis-inicial#diagrama-de-contexto). The dotted line is a future integration (QA-10).*
+
 Trotamundos reúne en un mismo panel las reservas y los itinerarios de un viajero. Detecta reservas en correos autorizados, incorpora cambios de aerolíneas, hoteles y rentadoras, y permite gestionar y compartir viajes. El asistente consulta estados, ayuda a reprogramar y deriva casos complejos a la agencia elegida. El equipo de datos puede consultar tendencias sobre un histórico anonimizado.
 
 Es el prototipo del Trabajo Especial de Diseño de Sistemas de Software. Usa microservicios que se comunican mediante REST y eventos de RabbitMQ. La [wiki de arquitectura](https://github.com/Geropose/travel-itinerary-microservices/wiki) reúne los requerimientos, las siete iteraciones de ADD, las vistas y los 19 ADR.
@@ -153,7 +188,7 @@ Trabajo Especial grupal de Diseño de Sistemas de Software (UNICEN), hecho por c
 
 | Integrante | Aporte principal |
 | --- | --- |
-| Geronimo Pose | Plataforma y seguridad: Autenticación (JWT y claves públicas entre regiones), gateway, enrutador global, monitor de salud, infraestructura de Docker Compose con dos regiones, kit común (`packages/comun`), contratos OpenAPI y esquemas de eventos, base de la web como PWA, mocks de Gmail y Outlook, y las mediciones de calidad (k6, Lighthouse). |
+| Geronimo Pose | Plataforma y seguridad: Autenticación (JWT y claves públicas entre regiones), gateway con el Validador de Intercepción, enrutador global, monitor de salud e infraestructura de Docker Compose con dos regiones. Contratos de `specs/` (OpenAPI de los servicios, AsyncAPI, esquemas de eventos y formatos de los sistemas externos). Kit común (`packages/comun`), incluido el outbox. Base del monorepo, de CI y de la web como PWA. Mocks de Gmail y Outlook. Mediciones de calidad de QA-1 a QA-12 (`tests/carga` y la mayor parte de `docs/mediciones.md`, con k6 y Lighthouse). |
 | Facundo Belmonte | Servicios de dominio: Correo, Viajes, Integraciones, Asistente, Analítica y Usuarios, y pantallas de la web. |
 | Gonzalo de Caseres | Pruebas de extremo a extremo y flujo de integración continua. |
 | Juan Pedro Hobiague | Pruebas de extremo a extremo. |
