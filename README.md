@@ -7,6 +7,8 @@
 > - **Measured results** (one machine, 21 Nov 2026): 7 of the 12 quality attributes meet their target (QA-8 only after a fix). QA-1 meets it in normal operation but not during a peak. Three are partly met: QA-4 availability, QA-5 peak scaling and QA-11 usability. One is not met: adding a transport mode (QA-10) changed 6 files instead of 0.
 > - **Details:** [`docs/mediciones.md`](docs/mediciones.md). The architecture (ADD iterations, views and 19 ADRs) is in the [wiki](https://github.com/Geropose/travel-itinerary-microservices/wiki). The rest of this README is in Spanish.
 
+![Tabla de los 12 atributos de calidad medidos (QA-1 a QA-12), con la medida pedida, el resultado medido y si cumple: siete en verde (Sí), uno en amarillo por cumplir solo en operación normal (QA-1), tres en amarillo «En parte» (QA-4, QA-5 y QA-11) y QA-10 en rojo «No»](docs/img/atributos-calidad.svg)
+
 ```mermaid
 flowchart LR
   viajero(["Traveler (web / mobile)"])
